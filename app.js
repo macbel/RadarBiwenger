@@ -217,8 +217,8 @@ const BIWENGER_SESSION_KEY = "biwenger-session";
 const FUTBOL_FANTASY_SESSION_KEY = "futbolfantasy-session";
 const APP_UPDATE_CHECK_KEY = "radar-fantasy.update-check.v1";
 const FANTASY_SETTINGS_TAB_KEY = "radar-fantasy.settings-platform.v1";
-const APP_VERSION = "3.15.0";
-const APP_VERSION_CODE = 76;
+const APP_VERSION = "3.15.1";
+const APP_VERSION_CODE = 77;
 const DEFAULT_MOBILE_API_BASE_URL = "https://alufi.es/fms";
 const ANDROID_UPDATE_MANIFEST_URL = "https://alufi.es/fms/android-update.json";
 const LATEST_RELEASE_API_URL = "https://api.github.com/repos/macbel/RadarFantasy/releases/latest";
@@ -4215,9 +4215,11 @@ const fantasyAveragePointsForScoring = (player, scoring = state.scoring) => {
   const directAverage = player?.sourceSummary?.fantasy?.avgPoints;
   if (directAverage && typeof directAverage === "object") {
     const key = scoring === "mixed" ? "mixed" : scoring;
-    const value = Number(directAverage[key]);
-    if (Number.isFinite(value)) return value;
+    const rawValue = directAverage[key];
+    if (rawValue !== null && rawValue !== undefined && rawValue !== "" && Number.isFinite(Number(rawValue))) return Number(rawValue);
   }
+  const pointValues = player?.sourceSummary?.fantasy?.points;
+  if (!pointValues || !Object.values(pointValues).some((value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)))) return null;
   const points = fantasyPointsForScoring(player, scoring);
   const matches = Number(player?.sourceSummary?.fantasy?.competitionMatches || player?.sourceSummary?.fantasy?.matches || 0);
   if (!Number.isFinite(points) || !Number.isFinite(matches) || matches <= 0) return null;
@@ -5925,7 +5927,7 @@ const recentMatchNeedsHydration = (match, score) => {
   return !matchHasMinutes(match) || match.goals === null || match.goals === undefined || match.assists === null || match.assists === undefined || lacksRole || lacksSubstitution;
 };
 
-const renderRecentFormDots = (player) => {
+const renderRecentFormDots = (player, options = {}) => {
   const history = recentDisplayHistoryMatches(player);
   const matches = history.matches;
   const historyError = state.recentDetailsCache[recentPlayerKey(player)]?.error;
@@ -5933,11 +5935,11 @@ const renderRecentFormDots = (player) => {
   const padded = [...recentMatchesNewestFirst(matches).slice(0, 5), ...Array(Math.max(0, 5 - matches.length)).fill(null)];
   const playerAttrs = `data-recent-player-id="${escapeHtml(player?.id || "")}" data-recent-biwenger-id="${escapeHtml(player?.biwengerPlayerId || "")}" data-recent-player-name="${escapeHtml(player?.name || "")}"`;
   return `
-    <span class="recent-form-dots" title="${escapeHtml(`Partidos jugados esta temporada según ${scoringLabel()}`)}">
+    <span class="recent-form-dots ${options.showScores ? "recent-form-scores" : ""}" title="${escapeHtml(`Partidos jugados esta temporada según ${scoringLabel()}`)}">
       ${padded.map((match, index) => {
         if (!match) {
           const label = historyError ? "Historial no disponible. Vuelve a consultar en 45 segundos." : loading ? "Cargando partidos" : "Sin partidos registrados";
-          return `<span tabindex="0" role="button" class="recent-dot ${loading ? "unknown" : "missing"}" title="${label}" aria-label="${label}" ${playerAttrs}></span>`;
+          return `<span tabindex="0" role="button" class="recent-dot ${loading ? "unknown" : "missing"}" title="${label}" aria-label="${label}" ${playerAttrs}>${options.showScores ? (loading ? "…" : "—") : ""}</span>`;
         }
         const score = selectedRecentScore(match);
         const played = recentMatchWasPlayed(match, score);
@@ -5945,7 +5947,7 @@ const renderRecentFormDots = (player) => {
         const label = recentMatchTitle(detail);
         const needsHydration = recentMatchNeedsHydration(match, score)
           && !state.recentDetailsCache[`${recentPlayerKey(player)}:deep`];
-        return `<span tabindex="0" role="button" class="recent-dot ${recentDotClass(score, played)}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" ${playerAttrs} data-recent-match-key="${escapeHtml(recentMatchKey(match))}" data-recent-needs-hydration="${needsHydration ? "true" : "false"}" data-recent-detail="${escapeHtml(encodeURIComponent(JSON.stringify(detail)))}"></span>`;
+        return `<span tabindex="0" role="button" class="recent-dot ${recentDotClass(score, played)}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" ${playerAttrs} data-recent-match-key="${escapeHtml(recentMatchKey(match))}" data-recent-needs-hydration="${needsHydration ? "true" : "false"}" data-recent-detail="${escapeHtml(encodeURIComponent(JSON.stringify(detail)))}">${options.showScores ? (!played ? "NP" : score === null ? "—" : escapeHtml(score)) : ""}</span>`;
       }).join("")}
     </span>
   `;
@@ -10406,7 +10408,7 @@ const rerenderRecentFormForPlayer = (player, selectedMatchKey = "") => {
   const wasOpen = !popover?.hidden && popover?.dataset.recentMatchKey === selectedMatchKey;
   let replacement = null;
   for (const group of groups) {
-    group.outerHTML = renderRecentFormDots(player);
+    group.outerHTML = renderRecentFormDots(player, { showScores: group.classList.contains("recent-form-scores") });
   }
   if (selectedMatchKey) {
     replacement = [...document.querySelectorAll(".recent-dot[data-recent-match-key]")].find((dot) =>
@@ -12224,60 +12226,46 @@ const renderTable = ({ includeStrategic = true } = {}) => {
         <div class="market-card-head">
           <div class="market-card-identity">
             <div class="market-card-copy">
-              <div class="player-name-line"><strong>${player.name}</strong></div>
-              <span>${player.team} - ${player.contextLabel} - ${player.label} ${renderScoringBadge(player)}</span>
-              <div class="market-card-form">${renderRecentFormDots(player)}</div>
-              ${player.exceedsMaximumBid ? `<span class="market-warning">No pujable con tu puja maxima actual</span>` : ""}
-              ${renderMarketSignals(player)}
+              <div class="player-name-line"><strong>${escapeHtml(player.name)}</strong></div>
+              <span class="market-card-team">${renderPositionBadge(player.position)} ${escapeHtml(player.team)}</span>
+              <span class="market-card-context">${escapeHtml(player.contextLabel || "")} · ${escapeHtml(player.label || "")}</span>
             </div>
             ${renderPlayerMedia(player, "sm")}
             <div class="market-card-favorite">${renderFavoriteButton(player, true)}</div>
           </div>
-          <div class="market-card-score">
-            ${renderPlayerAIButton(player, "market")}
-            <span class="market-card-score-label">Análisis</span>
-            <strong>${player.recommendation}</strong>
-          </div>
         </div>
         <div class="market-card-highlights">
-          ${player.price != null && Number.isFinite(Number(player.price)) ? `<span><small>PRECIO</small><strong>${formatMoney(player.price)}</strong></span>` : ""}
-          ${(player.competitionPoints ?? player.points) != null && Number.isFinite(Number(player.competitionPoints ?? player.points)) ? `<span><small>PTS ACUMULADOS</small><strong>${Number(player.competitionPoints ?? player.points).toLocaleString("es-ES")}</strong></span>` : ""}
+          <span><small>PRECIO</small><strong>${player.price != null && Number.isFinite(Number(player.price)) ? formatMoney(player.price) : "—"}</strong>${renderValueTrend(player)}</span>
+          <span><small>PTS TEMPORADA</small><strong>${(player.competitionPoints ?? player.points) != null && Number.isFinite(Number(player.competitionPoints ?? player.points)) ? Number(player.competitionPoints ?? player.points).toLocaleString("es-ES") : "—"}</strong></span>
+          <span><small>MEDIA / J.</small><strong>${fantasyAveragePointsForScoring(player) === null ? "—" : Number(fantasyAveragePointsForScoring(player)).toLocaleString("es-ES", { maximumFractionDigits: 1 })}</strong></span>
         </div>
-        <div class="market-card-grid">
-          <div class="market-card-stat">
-            <span>Pos.</span>
-            <strong>${renderPositionBadge(player.position)}</strong>
-          </div>
-          <div class="market-card-stat next-match-stat">
-            <span>Próximo partido</span>
-            <strong>${renderNextMatch(player, true)}</strong>
-          </div>
-          <div class="market-card-stat">
-            <span>Precio</span>
-            <strong>${formatMoney(player.price)}</strong>
-            ${renderValueTrend(player)}
-          </div>
-          <div class="market-card-stat">
-            <span>Vendedor</span>
-            <strong>${renderMarketSellerBadge(player, true)}</strong>
-          </div>
-          <div class="market-card-stat decision-card-stat">
-            <span>Decisión</span>
-            <strong>${renderDecisionBadge(player)}</strong>
-            <small>${escapeHtml(player.marketDecision.summary)}</small>
-          </div>
-          <div class="market-card-stat">
-            <span>Puja maxima</span>
-            <strong>${renderMaximumBidBadge(player, true)}</strong>
-          </div>
+        <div class="market-card-form-row">
+          <div class="market-card-form"><span class="market-card-kicker">Últimas jornadas</span>${renderRecentFormDots(player, { showScores: true })}</div>
+          <div class="market-card-fixture"><span class="market-card-kicker">Próximo partido</span>${renderNextMatch(player, true)}</div>
+        </div>
+        <div class="market-card-strip">
+          ${renderHealthBadge(player)}
+          ${player.overBudget ? `<span class="market-budget-note">Fuera del presupuesto configurado</span>` : player.marketDecision?.budgetGuard?.message ? `<span class="market-budget-note">${escapeHtml(player.marketDecision.budgetGuard.message)}</span>` : ""}
+          ${player.exceedsMaximumBid ? `<span class="market-warning">No pujable con tu puja máxima actual</span>` : ""}
+        </div>
+        <div class="market-card-decision">
+          <span class="market-card-ring" aria-label="Análisis ${player.recommendation} de 100">${player.recommendation}</span>
+          <div><span class="market-card-kicker">ANÁLISIS · DECISIÓN</span><strong>${renderDecisionBadge(player)}</strong><small>${escapeHtml(player.marketDecision.summary)}</small></div>
+        </div>
+        <div class="market-card-bids">
+          <div><span>VENDEDOR</span><strong>${renderMarketSellerBadge(player, true)}</strong></div>
+          <div><span>MI PUJA</span><strong>${renderBid(player)}</strong></div>
+          <div><span>TOPE</span><strong>${renderMaximumBidBadge(player, true)}</strong></div>
+        </div>
+        <div class="market-card-actions">
+          ${renderPlayerAIButton(player, "market")}
+          <button type="button" class="market-card-compare" data-market-compare="${escapeHtml(player.id)}"><span class="icon icon-compare" aria-hidden="true"></span> Comparar</button>
+          <button type="button" class="market-card-detail" data-market-detail="${escapeHtml(player.id)}">Ficha completa</button>
         </div>
         <details class="market-card-more">
           <summary><span class="icon icon-image" aria-hidden="true"></span> Más datos y análisis</summary>
+          ${renderMarketSignals(player)}
           <div class="market-card-grid">
-          <div class="market-card-stat">
-            <span>Tu puja</span>
-            <strong>${renderBid(player)}</strong>
-          </div>
           <div class="market-card-stat">
             <span>Rivales</span>
             <strong>${renderRivalBids(player, true)}</strong>
@@ -12324,21 +12312,24 @@ const renderTable = ({ includeStrategic = true } = {}) => {
           </div>
           </div>
         </details>
-        <div class="market-card-footer">
-          <div class="market-card-footer-copy">
-            <span class="market-card-label">${player.label}</span>
-            <small>Toca para ver el analisis completo</small>
-          </div>
-          <div class="score-meter">
-            <strong>${player.recommendation}</strong>
-            <div class="bar"><span style="--width: ${player.recommendation}%"></span></div>
-          </div>
-        </div>
       </article>
     `).join("");
   }
 
   [body, cards].filter(Boolean).forEach((container) => {
+    container.querySelectorAll("[data-market-compare]").forEach((button) => button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openView("compare");
+      const select = qs("#compare-a");
+      if (select) select.value = button.dataset.marketCompare;
+      runCompare();
+    }));
+    container.querySelectorAll("[data-market-detail]").forEach((button) => button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      state.selectedPlayerId = button.dataset.marketDetail;
+      state.pendingMobileDetailOpen = true;
+      renderTable();
+    }));
     container.querySelectorAll(".query-player-bid-count").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.preventDefault();
@@ -12350,6 +12341,7 @@ const renderTable = ({ includeStrategic = true } = {}) => {
     container.querySelectorAll("[data-player-id]").forEach((node) => {
       node.addEventListener("click", (event) => {
         if (event.target.closest(".market-card-more")) return;
+        if (event.target.closest(".market-card-actions, .market-card-favorite, .recent-form-dots, .next-match")) return;
         state.selectedPlayerId = node.dataset.playerId;
         state.pendingMobileDetailOpen = true;
         renderTable();

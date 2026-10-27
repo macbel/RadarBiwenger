@@ -1,3 +1,10 @@
+# Versión 3.15.1
+
+Fecha: 2026-10-27
+
+- Ajusta la fidelidad visual de las tarjetas de mercado y los colores de los botones de puntos a la maqueta aprobada.
+- Mantiene visibles las acciones y los datos reales de cada jugador en las vistas de mercado.
+
 # Versión 3.15.0
 
 Fecha: 2026-10-27

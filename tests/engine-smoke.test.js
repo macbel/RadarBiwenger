@@ -1305,6 +1305,28 @@ if (!(withDnp.indexOf('biwenger:la-liga:2027:9') < withDnp.indexOf('biwenger:la-
   && withDnp.indexOf('biwenger:la-liga:2027:1') < withDnp.indexOf('recent-dot missing'))
   || (withDnp.match(/recent-dot missing/g) || []).length !== 2
   || !withDnp.includes('recent-dot dnp') || !withDnp.includes('No jugó')) throw new Error("Identified DNP must remain gray in its chronological slot");
+const scoredPlayer = { id: "scored", name: "Scored", sourceSummary: {
+  biwengerHistorySeasonId: "2027", biwengerHistoryLoaded: true,
+  recentMatches: [-2, 0, 3, 7, 11].map((score, index) => officialMatch(index + 11, 1700010000 + index * 1000, score))
+} };
+const scoredHtml = renderRecentFormDots(scoredPlayer, { showScores: true });
+const scoredDots = [...scoredHtml.matchAll(/<span[^>]*class="recent-dot ([^"]+)"[^>]*>(.*?)<\\/span>/g)]
+  .map((match) => ({ tone: match[1], score: match[2] }));
+if (!scoredHtml.includes("recent-form-scores") || JSON.stringify(scoredDots) !== JSON.stringify([
+  { tone: "elite", score: "11" }, { tone: "good", score: "7" }, { tone: "low", score: "3" },
+  { tone: "zero", score: "0" }, { tone: "negative", score: "-2" }
+])) throw new Error("Editorial recent form must show exact points with semantic colors");
+const unknownAndDnp = renderRecentFormDots({ id: "unknown-dnp", name: "Unknown", sourceSummary: {
+  biwengerHistorySeasonId: "2027", biwengerHistoryLoaded: true,
+  recentMatches: [officialMatch(31, 1700031000, null), { ...officialMatch(32, 1700032000, null), played: false, minutes: null, starter: null }]
+} }, { showScores: true });
+if (!unknownAndDnp.includes('class="recent-dot unknown"') || !unknownAndDnp.includes('class="recent-dot dnp"')
+  || !/<span[^>]*class="recent-dot unknown"[^>]*>—<\\/span>/.test(unknownAndDnp)
+  || !/<span[^>]*class="recent-dot dnp"[^>]*>NP<\\/span>/.test(unknownAndDnp)) throw new Error("Unknown and DNP cannot masquerade as zero points");
+const emptyFantasy = { sourceSummary: { fantasy: { avgPoints: { mixed: null }, points: { mixed: null }, competitionMatches: 5 } } };
+const zeroFantasy = { sourceSummary: { fantasy: { avgPoints: { mixed: 0 }, points: { mixed: 0 }, competitionMatches: 5 } } };
+if (fantasyAveragePointsForScoring(emptyFantasy, "mixed") !== null || fantasyAveragePointsForScoring(zeroFantasy, "mixed") !== 0)
+  throw new Error("Missing fantasy average must differ from a real zero");
 const roleDetail = recentMatchDetail({ ...officialMatch(6, 1700005000, 5, 2, 1), minutes: 29, starter: false, minuteIn: 61, minuteInLabel: "61", minuteOut: null }, 5, true);
 if (!roleDetail.rows.some((row) => row.includes("Entró en el 61")) || !roleDetail.rows.includes("Goles: 2") || !roleDetail.rows.includes("Asistencias: 1")) throw new Error("Popover must retain entry and exact contributions");
 const dismissalDetail = recentMatchDetail({ ...officialMatch(7, 1700006000, 0), minutes: 49, dismissalMinute: 49, dismissalLabel: "45+4", minuteOut: null }, 0, true);
