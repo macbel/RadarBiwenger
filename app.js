@@ -217,8 +217,8 @@ const BIWENGER_SESSION_KEY = "biwenger-session";
 const FUTBOL_FANTASY_SESSION_KEY = "futbolfantasy-session";
 const APP_UPDATE_CHECK_KEY = "radar-fantasy.update-check.v1";
 const FANTASY_SETTINGS_TAB_KEY = "radar-fantasy.settings-platform.v1";
-const APP_VERSION = "3.14.3";
-const APP_VERSION_CODE = 75;
+const APP_VERSION = "3.15.0";
+const APP_VERSION_CODE = 76;
 const DEFAULT_MOBILE_API_BASE_URL = "https://alufi.es/fms";
 const ANDROID_UPDATE_MANIFEST_URL = "https://alufi.es/fms/android-update.json";
 const LATEST_RELEASE_API_URL = "https://api.github.com/repos/macbel/RadarFantasy/releases/latest";
@@ -556,6 +556,12 @@ const applyAppTheme = async () => {
   const resolved = await resolveAppTheme();
   document.documentElement.dataset.theme = resolved;
   document.documentElement.dataset.themeMode = appThemeMode;
+  const themeSwitch = qs("#topbar-theme-switch");
+  if (themeSwitch) {
+    themeSwitch.setAttribute("aria-checked", String(resolved === "night"));
+    themeSwitch.setAttribute("aria-label", "Modo oscuro");
+    themeSwitch.title = resolved === "night" ? "Cambiar a modo día" : "Cambiar a modo noche";
+  }
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "day" ? "#f7faf8" : "#081317");
   const selector = qs("#appearance-mode");
   if (selector && selector.value !== appThemeMode) selector.value = appThemeMode;
@@ -7325,7 +7331,7 @@ const renderLeagueIdentity = () => {
   const providerMeta = FANTASY_PROVIDER_META[fantasyProvider] || FANTASY_PROVIDER_META.local;
   const icon = safeRemoteImageUrl(visual.icon);
   const cover = safeRemoteImageUrl(visual.cover);
-  const iconElements = [qs("#active-league-icon"), qs("#league-select-icon"), qs("#mobile-league-icon")].filter(Boolean);
+  const iconElements = [qs("#active-league-icon"), qs("#league-select-icon"), qs("#mobile-league-icon"), qs("#topbar-league-icon")].filter(Boolean);
   iconElements.forEach((iconElement) => {
     iconElement.src = icon || "assets/app-icon.png?v=5";
     iconElement.alt = icon ? `Icono de ${leagueName}` : "";
@@ -7349,6 +7355,8 @@ const renderLeagueIdentity = () => {
   const settingsLeague = qs("#settings-active-league-name");
   if (title) title.textContent = leagueName;
   if (mobileLeagueTitle) mobileLeagueTitle.textContent = leagueName;
+  const topbarLeagueName = qs("#topbar-league-name");
+  if (topbarLeagueName) topbarLeagueName.textContent = leagueName;
   if (settingsLeague) settingsLeague.textContent = leagueName;
   if (provider) {
     provider.textContent = `Plataforma: ${providerMeta.label}`;
@@ -12214,20 +12222,26 @@ const renderTable = ({ includeStrategic = true } = {}) => {
     cards.innerHTML = players.map((player) => `
       <article data-player-id="${player.id}" class="market-card ${player.id === state.selectedPlayerId ? "selected" : ""} ${Number(player.bidCount || player.rivalBidCount || 0) > 0 ? "has-rival-bids" : ""} ${marketSellerInfo(player).type === "rival" ? "has-rival-sale" : ""} ${player.exceedsMaximumBid ? "over-maximum-bid" : ""}">
         <div class="market-card-head">
-          <div class="player-cell">
-            ${renderPlayerMedia(player, "sm")}
-            <div>
-              <div class="player-name-line"><strong>${player.name}</strong>${renderRecentFormDots(player)}${renderFavoriteButton(player, true)}</div>
+          <div class="market-card-identity">
+            <div class="market-card-copy">
+              <div class="player-name-line"><strong>${player.name}</strong></div>
               <span>${player.team} - ${player.contextLabel} - ${player.label} ${renderScoringBadge(player)}</span>
+              <div class="market-card-form">${renderRecentFormDots(player)}</div>
               ${player.exceedsMaximumBid ? `<span class="market-warning">No pujable con tu puja maxima actual</span>` : ""}
               ${renderMarketSignals(player)}
             </div>
+            ${renderPlayerMedia(player, "sm")}
+            <div class="market-card-favorite">${renderFavoriteButton(player, true)}</div>
           </div>
           <div class="market-card-score">
             ${renderPlayerAIButton(player, "market")}
             <span class="market-card-score-label">Análisis</span>
             <strong>${player.recommendation}</strong>
           </div>
+        </div>
+        <div class="market-card-highlights">
+          ${player.price != null && Number.isFinite(Number(player.price)) ? `<span><small>PRECIO</small><strong>${formatMoney(player.price)}</strong></span>` : ""}
+          ${(player.competitionPoints ?? player.points) != null && Number.isFinite(Number(player.competitionPoints ?? player.points)) ? `<span><small>PTS ACUMULADOS</small><strong>${Number(player.competitionPoints ?? player.points).toLocaleString("es-ES")}</strong></span>` : ""}
         </div>
         <div class="market-card-grid">
           <div class="market-card-stat">
@@ -12256,6 +12270,10 @@ const renderTable = ({ includeStrategic = true } = {}) => {
             <span>Puja maxima</span>
             <strong>${renderMaximumBidBadge(player, true)}</strong>
           </div>
+        </div>
+        <details class="market-card-more">
+          <summary><span class="icon icon-image" aria-hidden="true"></span> Más datos y análisis</summary>
+          <div class="market-card-grid">
           <div class="market-card-stat">
             <span>Tu puja</span>
             <strong>${renderBid(player)}</strong>
@@ -12304,7 +12322,8 @@ const renderTable = ({ includeStrategic = true } = {}) => {
             <span>Ficha</span>
             <strong>${renderProfileLink(player)}</strong>
           </div>
-        </div>
+          </div>
+        </details>
         <div class="market-card-footer">
           <div class="market-card-footer-copy">
             <span class="market-card-label">${player.label}</span>
@@ -12329,7 +12348,8 @@ const renderTable = ({ includeStrategic = true } = {}) => {
       });
     });
     container.querySelectorAll("[data-player-id]").forEach((node) => {
-      node.addEventListener("click", () => {
+      node.addEventListener("click", (event) => {
+        if (event.target.closest(".market-card-more")) return;
         state.selectedPlayerId = node.dataset.playerId;
         state.pendingMobileDetailOpen = true;
         renderTable();
@@ -15092,6 +15112,9 @@ const initEvents = () => {
   });
   qs("#appearance-mode")?.addEventListener("change", (event) => {
     void setAppThemeMode(event.target.value);
+  });
+  qs("#topbar-theme-switch")?.addEventListener("click", () => {
+    void setAppThemeMode(document.documentElement.dataset.theme === "night" ? "day" : "night");
   });
   qs("#auto-sync-enabled")?.addEventListener("change", (event) => {
     state.preferences.autoSync = event.target.checked;

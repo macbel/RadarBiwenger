@@ -14,6 +14,7 @@
   --teal: #35d9e6;
   --blue: #72aefb;
   --gold: #f2b84c;
+  --red: #ff8993;
   --mint: #7be7c0;
   --panel: #102a32;
   --shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
@@ -9710,3 +9711,185 @@ html[data-theme="day"] .home-opportunity-list {
 .team-season-summary small { color: var(--muted); }
 .team-season-summary > strong { flex-shrink: 0; color: var(--green); font-size: clamp(22px, 3vw, 32px); font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) { .team-season-summary { align-items: flex-start; flex-direction: column; gap: 10px; padding: 14px; } }
+
+/* Editorial identity shared by every view; live league artwork stays in --league-cover. */
+:root {
+  --bg: #061217;
+  --surface: #0d2229;
+  --surface-soft: #15313a;
+  --panel: #102a32;
+  --ink: #f4fbfa;
+  --muted: #b5cbc8;
+  --line: #40616a;
+  --green: #32e68f;
+  --teal: #35d9e6;
+  --gold: #f2b84c;
+}
+html[data-theme="day"] {
+  --bg: #dce8e3;
+  --surface: #e9f0ec;
+  --surface-soft: #cbded5;
+  --panel: #dce8e3;
+  --ink: #142b2c;
+  --muted: #415e5d;
+  --line: #8baea4;
+  --green: #08734d;
+  --teal: #096b72;
+  --gold: #8c5708;
+}
+body { background-color: var(--bg); }
+html[data-theme="day"] body { background: linear-gradient(160deg, #dce8e3, #e9f0ec 55%, #dce8e3); }
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 150px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(125deg, var(--surface), var(--surface-soft));
+  box-shadow: var(--shadow);
+}
+.topbar::after { opacity: 1; background: linear-gradient(90deg, rgba(6, 18, 23, .98), rgba(6, 18, 23, .9) 53%, rgba(6, 18, 23, .64)); }
+html[data-theme="day"] .topbar::after { background: linear-gradient(90deg, rgba(247, 251, 248, .98), rgba(247, 251, 248, .88) 55%, rgba(247, 251, 248, .65)); }
+.topbar.has-league-cover { min-height: 150px; padding: 16px 20px; border-color: var(--gold); border-radius: 18px; }
+.topbar-brand { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: fit-content; color: var(--ink); font-size: 12px; font-weight: 900; letter-spacing: .11em; }
+.topbar-brand img { width: 32px; height: 32px; border-radius: 9px; object-fit: contain; }
+.topbar-brand b { color: var(--gold); }
+.topbar-league-copy { display: grid; gap: 4px; }
+.topbar-league-identity { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 3px 0; }
+.topbar-league-identity img { width: 47px; height: 47px; flex: 0 0 auto; padding: 3px; border: 1px solid var(--gold); border-radius: 12px; object-fit: contain; background: var(--surface); }
+.topbar-league-identity span { display: grid; min-width: 0; }
+.topbar-league-identity small { color: var(--gold); font-size: 10px; font-weight: 900; letter-spacing: .1em; }
+.topbar-league-identity strong { overflow: hidden; color: var(--ink); font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.topbar .eyebrow { color: var(--teal); }
+.topbar h2 { margin: 3px 0 0; letter-spacing: -.04em; }
+.topbar-actions { align-items: center; }
+.theme-switch { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; min-height: 44px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); }
+.theme-switch-track { display: inline-flex; align-items: center; width: 38px; height: 22px; padding: 2px; border-radius: 999px; background: var(--line); }
+.theme-switch-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0005; transition: transform .18s ease; }
+.theme-switch[aria-checked="true"] .theme-switch-track { background: #168761; }
+.theme-switch[aria-checked="true"] .theme-switch-thumb { transform: translateX(16px); }
+.theme-switch:focus-visible, .market-card .favorite-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.primary-button { background: #32e68f; border-color: #32e68f; color: #061217; }
+html[data-theme="day"] .primary-button, html[data-theme="day"] .sidebar .ghost-button, html[data-theme="day"] .sidebar .icon-button, html[data-theme="day"] .sidebar .league-create button { background: #08734d; border-color: #08734d; color: #fff; }
+html[data-theme="day"] .mobile-nav-item.active { color: #142b2c; background: #f1d28e; }
+html[data-theme="day"] .mobile-nav-bar { background: rgba(247, 251, 248, .98); }
+html[data-theme="day"] .market-card.selected, html[data-theme="day"] .market-card.over-maximum-bid { color: var(--ink); background: var(--surface); }
+html[data-theme="day"] .market-warning { color: #8b1725; background: #ffebec; }
+.view h3, .section-heading h3 { letter-spacing: -.025em; }
+.home-metrics article, .home-opportunity-list, .table-panel, .detail-panel, .team-season-summary, .league-panel, .favorite-card, .compare-card, .settings-scope-card { border-radius: 16px; }
+.nav-item.active, .mobile-nav-item.active { border-color: var(--gold); }
+.market-card { border-radius: 16px; overflow: hidden; }
+.market-card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.market-card-identity { display: grid; grid-template-columns: minmax(0, 1fr) 84px 44px; align-items: center; gap: 7px; min-width: 0; min-height: 110px; padding: 8px 0 6px 10px; border-radius: 10px; background: var(--surface-soft); }
+.market-card-copy { display: grid; gap: 5px; min-width: 0; }
+.market-card-copy .player-name-line { display: block; }
+.market-card-copy .player-name-line strong { display: block; overflow-wrap: anywhere; font-size: 19px; line-height: 1.13; }
+.market-card-copy > span { color: var(--muted); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+.market-card-form { min-height: 16px; }
+.market-card-identity > .player-media.sm { width: 84px; height: 96px; align-self: end; }
+.market-card-identity .player-photo { border-radius: 10px; }
+.market-card-identity .player-photo-img { object-position: center 16%; }
+.market-card-identity .player-photo-fallback { font-size: 19px; }
+.market-card-favorite { display: grid; align-self: stretch; place-items: start center; width: 44px; border-left: 1px solid var(--line); }
+.market-card-favorite .favorite-toggle.compact { width: 44px; height: 44px; font-size: 20px; }
+.market-card-score { min-width: 64px; }
+.market-card-score .player-ai-button { margin-left: 0; }
+.market-card-highlights { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.market-card-highlights > span { display: grid; gap: 3px; min-width: 120px; padding: 8px 15px 8px 0; }
+.market-card-highlights > span + span { padding-left: 15px; border-left: 1px solid var(--line); }
+.market-card-highlights small { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .07em; }
+.market-card-highlights strong { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.market-card-stat { border-radius: 10px; }
+.market-card-grid > .market-card-stat:nth-child(n+7) { display: grid; }
+@media (max-width: 1050px) {
+  .topbar-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .market-card-head { grid-template-columns: minmax(0, 1fr); }
+  .market-card-score { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+}
+@media (max-width: 720px) {
+  .topbar, .topbar.has-league-cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; min-height: 0; padding: 10px 12px; }
+  .topbar-brand { grid-column: 1 / -1; }
+  .topbar-league-copy { width: auto; }
+  .topbar-league-copy > .topbar-league-identity { display: none; }
+  .topbar-league-copy > .mobile-league-trigger { display: flex; min-height: 48px; padding: 3px 7px 3px 3px; border-color: var(--gold); border-radius: 12px; background: var(--surface); }
+  .topbar-league-identity img { width: 42px; height: 42px; }
+  .topbar-league-identity strong { max-width: 52vw; font-size: 14px; }
+  .topbar-actions { display: flex; width: auto; }
+  .topbar-actions > :not(.theme-switch) { display: none; }
+  .theme-switch { min-width: 86px; padding-inline: 4px; }
+  .global-mobile-refresh { grid-column: 2; grid-row: 1; justify-self: end; }
+  .market-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .market-card-grid > .market-card-stat:nth-child(n+7) { display: grid; }
+}
+@media (max-width: 380px) {
+  .market-card-identity { grid-template-columns: minmax(0, 1fr) 72px 44px; gap: 4px; padding-left: 6px; }
+  .market-card-identity > .player-media.sm { width: 72px; height: 90px; }
+  .market-card-copy .player-name-line strong { font-size: 16px; }
+  .market-card-grid { gap: 6px; }
+  .market-card-stat { padding: 7px; }
+  .market-card-highlights > span { min-width: 106px; }
+}
+
+.market-card-more { border-top: 1px solid var(--line); }
+.market-card-more summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; color: var(--teal); font-size: 13px; font-weight: 850; cursor: pointer; list-style: none; }
+.market-card-more summary::-webkit-details-marker { display: none; }
+.market-card-more summary::after { content: "⌄"; margin-left: auto; font-size: 20px; line-height: 1; }
+.market-card-more[open] summary::after { content: "⌃"; }
+.market-card-more summary:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+.market-card-more .market-card-grid { padding: 4px 0 10px; }
+.market-analysis-tabs .icon, .mobile-team-switch .icon { width: 16px; height: 16px; }
+.market-analysis-tabs button[aria-selected="true"] { color: var(--ink); background: var(--surface-soft); border-color: var(--teal); }
+
+/* Text colours are paired with actual badge surfaces in both themes. */
+.position-badge.pos-DF { background: #2159a1; color: #fff; }
+.position-badge.pos-MC { background: #075e40; color: #fff; }
+.position-badge.pos-DL { background: #a81931; color: #fff; }
+.position-badge.pos-ENT { background: #5338a5; color: #fff; }
+.top-five-rank { background: #f2b84c; color: #071317; }
+.player-photo-fallback { color: #075f66; }
+.player-emblem-fallback { color: #164574; }
+.favorite-toggle:not(.active) { color: #ffe39b; border-color: #af8a3d; background: #243039; }
+.data-badge.manual { color: #ffb4bb; background: #452630; border-color: #bb6570; }
+.profile-link:not(.muted) { color: #b5d4ff; background: #183c62; }
+.player-points-overlay, .player-points-badge { background: #14594f; background-image: none; color: #fff; }
+.player-points-overlay.round-score.pending, .player-points-overlay.round-score.zero,
+.pitch-player-round-points.round-score.pending, .pitch-player-round-points.round-score.zero { background: #46565e; color: #fff; }
+.pitch-player-round-points.round-score.negative { background: #ad1e31; color: #fff; }
+.risk-badge.medium { color: #ffd48a; background: #493414; }
+.health-badge.available b { background: #073b2b; color: #b5f5d5; }
+
+html[data-theme="day"] .auth-link { color: #075a42; }
+html[data-theme="day"] .player-points-overlay,
+html[data-theme="day"] .player-points-badge { background: #063f45; background-image: none; color: #fff; }
+html[data-theme="day"] .player-points-overlay.round-score.pending,
+html[data-theme="day"] .player-points-overlay.round-score.zero,
+html[data-theme="day"] .pitch-player-round-points.round-score.pending,
+html[data-theme="day"] .pitch-player-round-points.round-score.zero { background: #46565e; color: #fff; }
+html[data-theme="day"] .position-badge.pos-DF { background: #2159a1; color: #fff; }
+html[data-theme="day"] .position-badge.pos-MC { background: #075e40; color: #fff; }
+html[data-theme="day"] .position-badge.pos-DL { background: #a81931; color: #fff; }
+html[data-theme="day"] .position-badge.pos-ENT { background: #5338a5; color: #fff; }
+html[data-theme="day"] .top-five-rank { background: #f2b84c; color: #071317; }
+html[data-theme="day"] .top-five-side > b,
+html[data-theme="day"] .score-meter strong { color: #173f43; }
+html[data-theme="day"] .health-badge.available b { background: #e9f0ec; color: #075a42; }
+html[data-theme="day"] .risk-badge.medium { color: #684004; background: #f5dfa8; }
+html[data-theme="day"] .player-photo-fallback { color: #075f66; }
+html[data-theme="day"] .player-emblem-fallback { color: #164574; }
+html[data-theme="day"] .favorite-toggle:not(.active) { color: #704400; background: #f3dfad; border-color: #9b6b22; }
+html[data-theme="day"] .data-badge.manual { color: #415d61; background: #dce8e3; border-color: #8baea4; }
+html[data-theme="day"] .profile-link:not(.muted) { color: #075f66; background: #d4e7e4; }
+/* Slightly deepen muted and status text where translucent surfaces blend with cards. */
+html[data-theme="day"] { --muted: #35514f; --green: #066343; }
+html[data-theme="day"] .health-badge.available { color: #064b38; }
+html[data-theme="day"] .player-media .player-points-overlay { color: #fff; }
+.health-badge.injured b { background: #6f1d27; color: #fff; }
+html[data-theme="day"] .market-ai-advisor [data-ai="analyze"]:disabled {
+  border-color: #8baea4;
+  background: #cbded5;
+  color: #142b2c;
+  box-shadow: none;
+  opacity: 1;
+}

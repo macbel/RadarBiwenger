@@ -83,7 +83,7 @@
     </script>
     <link rel="icon" href="assets/app-icon.png?v=5" type="image/png" />
     <link rel="manifest" href="manifest.webmanifest?v=11" />
-    <link rel="stylesheet" href="styles.css?v=87" />
+    <link rel="stylesheet" href="styles.css?v=88" />
   </head>
   <body>
     <main class="auth-gate" id="auth-gate" aria-label="Acceso a Radar Fantasy">
@@ -242,7 +242,15 @@
 
       <main class="workspace">
         <header class="topbar">
+          <div class="topbar-brand" aria-label="Radar Fantasy">
+            <img src="assets/app-icon.png?v=5" alt="" />
+            <span>RADAR <b>FANTASY</b></span>
+          </div>
           <div class="topbar-league-copy">
+            <div class="topbar-league-identity">
+              <img id="topbar-league-icon" src="assets/app-icon.png?v=5" alt="" />
+              <span><small>LIGA ACTIVA</small><strong id="topbar-league-name">Mi liga</strong></span>
+            </div>
             <button class="mobile-league-trigger" type="button" id="mobile-league-trigger" aria-haspopup="dialog" aria-controls="mobile-sidebar-backdrop">
               <img id="mobile-league-icon" src="assets/app-icon.png?v=5" alt="" />
               <span>
@@ -259,6 +267,9 @@
             <span class="icon icon-refresh" aria-hidden="true"></span>
           </button>
           <div class="topbar-actions">
+            <button class="theme-switch" type="button" id="topbar-theme-switch" role="switch" aria-checked="true" aria-label="Modo oscuro" title="Cambiar entre modo día y noche">
+              <span class="theme-switch-sun" aria-hidden="true">☀</span><span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span><span class="theme-switch-moon" aria-hidden="true">☾</span>
+            </button>
             <button class="icon-button team-alerts-button" type="button" id="team-alerts-button" aria-label="Abrir alertas de mi equipo" title="Alertas de mi equipo" aria-haspopup="dialog" aria-controls="team-alerts-modal">
               <span class="icon icon-bell" aria-hidden="true"></span>
               <span class="team-alerts-count" id="team-alerts-count" hidden>0</span>
@@ -513,11 +524,11 @@ Pepelu, Valencia, MC, 5.900.000"></textarea>
             </div>
             <div id="market-analysis-body">
               <div class="market-analysis-tabs" role="tablist" aria-label="Secciones del análisis">
-                <button type="button" role="tab" aria-selected="true" data-analysis-tab="plan">Plan</button>
-                <button type="button" role="tab" aria-selected="false" data-analysis-tab="radar">Radar</button>
-                <button type="button" role="tab" aria-selected="false" data-analysis-tab="alerts">Alertas <span id="market-alert-count" class="analysis-tab-count" hidden>0</span></button>
-                <button type="button" role="tab" aria-selected="false" data-analysis-tab="sources">Fuentes</button>
-                <button type="button" role="tab" aria-selected="false" data-analysis-tab="history">Histórico</button>
+                <button type="button" role="tab" aria-selected="true" data-analysis-tab="plan"><span class="icon icon-team" aria-hidden="true"></span> Plan</button>
+                <button type="button" role="tab" aria-selected="false" data-analysis-tab="radar"><span class="icon icon-market" aria-hidden="true"></span> Radar</button>
+                <button type="button" role="tab" aria-selected="false" data-analysis-tab="alerts"><span class="icon icon-bell" aria-hidden="true"></span> Alertas <span id="market-alert-count" class="analysis-tab-count" hidden>0</span></button>
+                <button type="button" role="tab" aria-selected="false" data-analysis-tab="sources"><span class="icon icon-image" aria-hidden="true"></span> Fuentes</button>
+                <button type="button" role="tab" aria-selected="false" data-analysis-tab="history"><span class="icon icon-refresh" aria-hidden="true"></span> Histórico</button>
               </div>
               <div class="market-analysis-content">
                 <section class="market-analysis-panel" role="tabpanel" data-analysis-panel="plan"><div id="market-plan" class="market-plan"><p class="muted-empty compact">Carga el mercado para generar una estrategia con tu saldo, equipo y pujas.</p></div></section>
@@ -651,8 +662,8 @@ Pepelu, Valencia, MC, 5.900.000"></textarea>
             <strong id="team-squad-points" aria-live="polite">S/D</strong>
           </section>
           <div class="mobile-team-switch" role="tablist" aria-label="Vista de plantilla">
-            <button class="active" type="button" role="tab" aria-selected="true" data-mobile-team-mode="roster">Plantilla</button>
-            <button type="button" role="tab" aria-selected="false" data-mobile-team-mode="lineup">Alineación</button>
+            <button class="active" type="button" role="tab" aria-selected="true" data-mobile-team-mode="roster"><span class="icon icon-team" aria-hidden="true"></span> Plantilla</button>
+            <button type="button" role="tab" aria-selected="false" data-mobile-team-mode="lineup"><span class="icon icon-market" aria-hidden="true"></span> Alineación</button>
           </div>
           <section class="team-layout">
             <div class="team-primary-column">
@@ -1285,7 +1296,7 @@ Pepelu, Valencia, MC, 5.900.000"></textarea>
                     <p class="eyebrow">Aplicaci&oacute;n m&oacute;vil</p>
                     <h3>Actualizaciones</h3>
                   </div>
-                  <span class="app-version-badge" id="app-current-version">v3.14.3</span>
+                  <span class="app-version-badge" id="app-current-version">v3.15.0</span>
                 </div>
                 <p class="settings-help">La app comprueba autom&aacute;ticamente si existe una versi&oacute;n nueva. En Android te llevar&aacute; a instalar el APK; el sistema pedir&aacute; tu confirmaci&oacute;n.</p>
                 <div class="biwenger-actions">
@@ -1643,6 +1654,6 @@ Pepelu, Valencia, MC, 5.900.000"></textarea>
     <script src="vendor/tesseract/tesseract.min.js"></script>
     <script src="https://www.scorebat.com/embed/embed.js?v=arrv" id="scorebat-jssdk" defer></script>
     <script src="market-ai-advisor.js?v=2"></script>
-    <script src="app.js?v=149"></script>
+    <script src="app.js?v=150"></script>
   </body>
 </html>

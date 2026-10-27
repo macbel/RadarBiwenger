@@ -1,3 +1,12 @@
+# Versión 3.15.0
+
+Fecha: 2026-10-27
+
+- Interfaz editorial con la identidad de Radar Fantasy: tipografía actual, fondos verde petróleo, acentos verdes, turquesa y dorados y modo claro verde grisáceo.
+- Cabecera con fondo e icono reales de la liga seleccionada e interruptor accesible de día/noche, compatible con el modo automático existente.
+- Tarjetas de mercado con foto, escudo, puntos y favorito separado; conserva las estadísticas y acciones actuales con información adicional desplegable.
+- Revisa el contraste de textos, etiquetas y controles en ambos modos sin cambiar las funciones de mercado, plantilla, alineación o Centro de liga.
+
 # Versión 3.14.3
 
 Fecha: 2026-10-17
